@@ -43,6 +43,7 @@ konvolusi kausal. Logits jalur streaming sama dengan forward penuh
 ## Menjalankan
 
 ```bash
+python scripts/fetch_model.py           # unduh model/untrained/QoolseAI-base.pt (258 MB)
 python qoolse_model.py                  # self-test + jumlah parameter
 python build_qoolse.py --base-only      # tulis model/untrained/QoolseAI-base.pt
 python build_qoolse.py --base-only --tier Compact --params 6B   # skala lain
@@ -101,6 +102,24 @@ python build_qoolse.py --init model/untrained/QoolseAI-base.pt --epochs 3
 - Compute berjalan FP32 di CPU (PyTorch CPU tanpa kernel BF16 cepat); presisi
   bobot tetap BF16 seperti spesifikasi.
 
+## Mengunduh model
+
+Bobot tidak ikut commit karena 258 MB melewati batas 100 MB per file GitHub,
+jadi checkpoint-nya dipasang sebagai **asset release** dan tetap bisa diunduh
+dari repo:
+
+- Langsung: <https://github.com/ARIKO13/Qoolse-AI/releases/download/v3-untrained/QoolseAI-base.pt>
+- Atau dari terminal:
+
+```bash
+python scripts/fetch_model.py            # unduh ke model/untrained/
+python scripts/fetch_model.py --verify   # unduh + pastikan checkpoint bisa dibuka
+```
+
+`QoolseAI-base.pt` adalah checkpoint *untrained*: arsitektur lengkap dengan bobot
+random init (seed 42), siap di-`--init` untuk fine-tune. Hasil training ditulis
+ke `model/trained/QoolseAI-trainer.pt` dan tidak diunggah ke release.
+
 ## Struktur folder model
 
 ```
@@ -109,8 +128,10 @@ model/
   trained/     QoolseAI-trainer.pt   # hasil training (`build_qoolse.py --epochs N`)
 ```
 
-File bobot tidak di-commit (257 MB, di atas batas 100 MB GitHub), jadi folder
-dibuat lewat `build_qoolse.py` dan hanya `.gitkeep` yang ikut repo. Dua script
+File bobot tidak di-commit (257 MB, di atas batas 100 MB GitHub): hanya
+`.gitkeep` yang ikut repo, dan isi `untrained/` diambil dari release lewat
+`scripts/fetch_model.py` atau dibangun ulang dengan `build_qoolse.py --base-only`.
+Dua script
 lain memakai path default ini, jadi tanpa flag pun sudah benar:
 `infer_qoolse.py` membaca `model/untrained/QoolseAI-base.pt`, sedangkan
 `playground.py` memindai seluruh `model/` secara rekursif (`.pt` maupun `.gguf`).
@@ -124,5 +145,6 @@ lain memakai path default ini, jadi tanpa flag pun sudah benar:
 | `infer_qoolse.py` | inferensi CPU (kalkulator → retrieval AION → model) |
 | `playground.py` | UI web lokal (stdlib, tanpa dependensi tambahan) |
 | `calculator.py` | kalkulator deterministik (untuk rute aritmatika) |
-| `model/untrained/QoolseAI-base.pt` | checkpoint 135.000.806 param, random init, trainable — dibuat `build_qoolse.py`, tidak di-commit |
+| `scripts/fetch_model.py` | unduh checkpoint dari release ke `model/untrained/` (stdlib saja) |
+| `model/untrained/QoolseAI-base.pt` | checkpoint 135.000.806 param, random init, trainable — dari release atau `build_qoolse.py`, tidak di-commit |
 | `model/trained/QoolseAI-trainer.pt` | hasil training + state optimizer, ditulis `build_qoolse.py --epochs N` |
